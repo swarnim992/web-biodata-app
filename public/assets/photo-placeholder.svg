@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="350" viewBox="0 0 250 350" fill="none">
+  <rect width="250" height="350" rx="8" fill="#F7F3ED"/>
+  <rect x="10" y="10" width="230" height="330" rx="5" stroke="#C9B89F" stroke-width="2" stroke-dasharray="8 7"/>
+  <g stroke="#9A805C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M91 132h15l8-12h22l8 12h15a9 9 0 0 1 9 9v34a9 9 0 0 1-9 9H91a9 9 0 0 1-9-9v-34a9 9 0 0 1 9-9Z"/>
+    <circle cx="125" cy="157" r="17"/>
+  </g>
+  <text x="125" y="225" text-anchor="middle" fill="#634F35" font-family="Arial, sans-serif" font-size="16" font-weight="700">Select your image</text>
+  <text x="125" y="250" text-anchor="middle" fill="#8A7A64" font-family="Arial, sans-serif" font-size="12">Add a portrait here</text>
+</svg>

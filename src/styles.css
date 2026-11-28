@@ -73,6 +73,17 @@ input[type='color'] { width: 34px; height: 28px; padding: 2px; border: 1px solid
 .workspace { display:grid; grid-template-columns:minmax(320px, min(var(--editor-width, 42%), calc(100% - 332px))) 12px minmax(320px, 1fr); height:calc(100vh - 70px); height:calc(100dvh - 70px); min-height:0; overflow:hidden; background:#f3f1ed; }
 .editor-pane { min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); background:#fff; border-right:1px solid #e2e8f0; }
 .editor-pane-head { padding:20px 22px 16px; border-bottom:1px solid #e8e3db; }
+.dark .workspace { background:#15171b; }
+.dark .editor-pane { background:#1b1e24; border-right-color:#30343d; }
+.dark .editor-pane-head { border-bottom-color:#30343d; }
+.dark .editor-title-row { border-bottom-color:#30343d; }
+.dark .editor-tip { background:#25282f; color:#aab2c0; }
+.dark .editor-tip strong { color:#e2e8f0; }
+.dark .line-toggle strong { color:#cbd5e1; }
+.dark .line-toggle small { color:#94a3b8; }
+.dark .mobile-switcher { border-top-color:#30343d; background:#1b1e24; box-shadow:0 -6px 18px #0003; }
+.dark .mobile-switcher button { color:#aab2c0; }
+.dark .mobile-switcher button.active { color:#e0bf8d; background:#33291e; }
 .editor-pane-head .mb-5 { margin-bottom:12px; }
 .section-list { display:flex; flex-wrap:wrap; gap:5px; }
 .section-list .section-nav { flex:1 1 135px; min-width:0; padding:8px 9px; }
