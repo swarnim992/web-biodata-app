@@ -1,0 +1,38 @@
+# Dependencies
+/node_modules/
+
+# Production build and local Vite cache
+/dist/
+/.vite/
+
+# Local Python environments and generated Python files
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+
+# Temporary files and logs
+/tmp/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local environment files (keep the documented template)
+.env
+.env.*
+!.env.example
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Personal biodata backups, documents, and uploads
+/data/*
+/assets/*
+!/assets/background.png
+biodata-*.json
+*.json.bak
