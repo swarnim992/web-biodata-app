@@ -25,7 +25,7 @@ No server, environment variables, or redirect rules are required. The app is a s
 
 ## Using the editor
 
-Choose English or Hindi, then replace the clearly marked sample text with your own details. The fixed **Profile** section contains the header text, profile name, and subtitle; it stays at the top of the document and cannot be deleted or reordered. The starter preview includes an empty portrait placeholder labeled “Select your image.” Add or remove the other sections and rows, adjust the design, and optionally upload your portrait and a background. Export a JSON backup or print the A4 preview to PDF when ready.
+Choose English or Hindi, then replace the clearly marked sample text with your own details. The fixed **Profile** section contains the header text, profile name, and subtitle; it stays at the top of the document and cannot be deleted or reordered. The starter preview includes an empty portrait placeholder labeled “Select your image.” Add or remove the other sections and rows, and drag the grip beside a row to reorder fields within that section. Adjust the design, and optionally upload your portrait and a background. Export a JSON backup or print the A4 preview to PDF when ready.
 
 Your document is stored in this browser on this site's origin. It is not uploaded to a server or shared across devices, browsers, or different site domains. Use **Export** to back it up before clearing browser data. Imported and uploaded images are embedded in the exported JSON file.
 
