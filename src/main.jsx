@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FileInput, FileOutput, FileText, ImagePlus, Moon, Palette, Plus, RotateCcw, RotateCw, Save, Sun, Trash2, LockKeyhole, X, Eye, EyeOff } from 'lucide-react';
+import { FileInput, FileOutput, FileText, ImagePlus, Moon, Palette, Plus, RotateCcw, RotateCw, Save, Sun, Trash2, LockKeyhole, X, Eye } from 'lucide-react';
 import './styles.css';
 
 const starter = {
@@ -147,19 +147,23 @@ function App() {
   const deleteRow = (index) => update((next) => next.sections.find((section) => section.id === selectedId).rows.splice(index, 1));
   const updateRow = (index, column, value) => update((next) => { next.sections.find((section) => section.id === selectedId).rows[index][column] = value; });
   const readImage = (file, key) => { if (!file) return; const reader = new FileReader(); reader.onload = () => update((next) => { next.design[key] = reader.result; if (key === 'photo') { next.design.photoZoom = 1; next.design.photoRotation = 0; next.design.photoOffsetX = 0; next.design.photoOffsetY = 0; } else { next.design.backgroundZoom = 1; next.design.backgroundRotation = 0; next.design.backgroundOffsetX = 0; next.design.backgroundOffsetY = 0; } }); reader.readAsDataURL(file); };
+  const downloadJson = async () => {
+    const document = clone(state);
+    document.design.background = await embedImage(document.design.background);
+    document.design.photo = await embedImage(document.design.photo);
+    const payload = { format: exportFormat, version: 1, exportedAt: new Date().toISOString(), theme: dark ? 'dark' : 'light', document };
+    const date = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = window.document.createElement('a');
+    link.href = url;
+    link.download = `biodata-${date}.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
   const exportDocument = async () => {
     try {
-      const document = clone(state);
-      document.design.background = await embedImage(document.design.background);
-      document.design.photo = await embedImage(document.design.photo);
-      const payload = { format: exportFormat, version: 1, exportedAt: new Date().toISOString(), theme: dark ? 'dark' : 'light', document };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = window.document.createElement('a');
-      link.href = url;
-      link.download = `biodata-${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      await downloadJson();
     } catch (error) {
       window.alert(`Could not export your biodata. ${error.message}`);
     }
@@ -198,6 +202,7 @@ function App() {
     }
     window.document.documentElement.classList.add('pdf-exporting');
     try {
+      await downloadJson();
       const { default: html2pdf } = await import('html2pdf.js');
       await html2pdf().set({
         margin: 0,
@@ -229,7 +234,7 @@ function App() {
         <div className="editor-controls"><div className="editor-title-row"><PanelTitle eyebrow="Customize" title="Editor"/><div className="editor-tabs"><button className={`tab-button ${tab === 'content' ? 'tab-active' : ''}`} onClick={() => setTab('content')}><FileText size={14}/> Content</button><button className={`tab-button ${tab === 'design' ? 'tab-active' : ''}`} onClick={() => setTab('design')}><Palette size={14}/> Design</button></div></div>{tab === 'content' ? <ContentPanel state={state} selected={selected} selectedId={selectedId} language={language} updateLocalized={updateLocalized} updateHeaderText={updateHeaderText} updateRow={updateRow} deleteRow={deleteRow} addRow={addRow}/> : <DesignPanel state={state} setDesign={setDesign} openImageEditor={setImageEditor}/>}<input ref={backgroundRef} hidden type="file" accept="image/*" onChange={(event) => { readImage(event.target.files[0], 'background'); event.target.value = ''; }}/><input ref={photoRef} hidden type="file" accept="image/*" onChange={(event) => { readImage(event.target.files[0], 'photo'); event.target.value = ''; }}/><div className="editor-tip"><strong>Tip</strong><br/>Your work is saved in this browser. Export PDF when ready.</div></div>
       </aside>
       {showPreview && <div className="workspace-resizer" role="separator" aria-label="Resize editor and preview panels" aria-orientation="vertical" aria-valuenow={editorWidth.endsWith('%') ? parseInt(editorWidth, 10) : Math.round((parseInt(editorWidth, 10) / window.innerWidth) * 100)} aria-valuemin="32" aria-valuemax="68" tabIndex={0} onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); event.currentTarget.dataset.resizing = 'true'; }} onPointerMove={(event) => { if (event.currentTarget.dataset.resizing !== 'true') return; const bounds = event.currentTarget.parentElement.getBoundingClientRect(); const nextWidth = Math.max(320, Math.min(bounds.width - 332, event.clientX - bounds.left)); const next = `${Math.round(nextWidth)}px`; setEditorWidth(next); localStorage.setItem('biodata-editor-width', next); }} onPointerUp={(event) => { event.currentTarget.dataset.resizing = 'false'; }} onPointerCancel={(event) => { event.currentTarget.dataset.resizing = 'false'; }} onKeyDown={(event) => { if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return; event.preventDefault(); const current = document.querySelector('.editor-pane')?.getBoundingClientRect().width ?? 420; const next = `${Math.max(320, current + (event.key === 'ArrowRight' ? 24 : -24))}px`; setEditorWidth(next); localStorage.setItem('biodata-editor-width', next); }} />}
-      <section className={`preview-pane ${!showPreview ? 'preview-pane-hidden' : ''} ${mobileView === 'editor' ? 'mobile-preview-hidden' : ''}`}><div className="preview-toolbar"><div><div className="eyebrow">Live preview</div><span className="preview-caption">A4 Portrait</span></div><button className="secondary-button" onClick={() => { setShowPreview(false); setMobileView('editor'); }}><EyeOff size={14}/> Hide preview</button></div><Preview state={state} setDesign={setDesign} openImageEditor={setImageEditor}/></section>
+      <section className={`preview-pane ${!showPreview ? 'preview-pane-hidden' : ''} ${mobileView === 'editor' ? 'mobile-preview-hidden' : ''}`}><Preview state={state} setDesign={setDesign} openImageEditor={setImageEditor}/></section>
       {!showPreview && <button className="show-preview-button" onClick={() => { setShowPreview(true); setMobileView('preview'); }}><Eye size={15}/> Show preview</button>}
       <div className="mobile-switcher"><button className={mobileView === 'editor' ? 'active' : ''} onClick={() => setMobileView('editor')}><FileText size={15}/> Editor</button><button className={mobileView === 'preview' ? 'active' : ''} onClick={() => { setShowPreview(true); setMobileView('preview'); }}><Eye size={15}/> Preview</button></div>
     </main>
