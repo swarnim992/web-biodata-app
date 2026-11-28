@@ -8,6 +8,7 @@
   .control-group { @apply grid gap-1.5; }
   .control-label { @apply text-[11px] font-semibold text-slate-600 dark:text-slate-300; }
   .control { @apply w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 outline-none transition focus:border-[#9d743d] focus:ring-2 focus:ring-[#9d743d]/10 dark:border-slate-700 dark:bg-[#25282f] dark:text-slate-100; }
+  .text-editor { display: block; min-height: 0; overflow: hidden; resize: none; white-space: pre-wrap; }
   .control-hint { @apply text-[10px] leading-4 text-slate-400; }
   .primary-button { @apply inline-flex items-center gap-1.5 rounded-lg bg-[#765225] px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#60421e]; }
   .secondary-button, .ghost-button { @apply inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#c8ad87] dark:border-slate-700 dark:bg-[#25282f] dark:text-slate-200; }
@@ -30,7 +31,7 @@ input[type='color'] { width: 34px; height: 28px; padding: 2px; border: 1px solid
 .paper { width: 794px; min-height: 1123px; position: relative; overflow: hidden; padding: 42px 48px; background-color: white; box-shadow: 0 18px 45px rgba(64,52,36,.12); color: #26231f; }
 .paper-background { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; background-repeat: no-repeat; transform-origin: center; }
 .paper-content { position: relative; z-index: 1; }
-.paper-header { display: block; margin-bottom: 25px; }
+.paper-header { display: block; margin-bottom: 12px; }
 .paper-header h2 { margin: 0; padding-top: 6px; font-family: 'Noto Sans Devanagari', sans-serif; font-size: 31px; font-weight: 600; line-height: 1.12; color: var(--heading-color); }
 .paper-header p { margin: 8px 0 0; color: #4f4030; font-family: 'Noto Sans Devanagari', sans-serif; font-size: 15px; font-weight: 500; line-height: 1.5; }
 .photo-widget { position: absolute; z-index: 5; overflow: visible; border: 4px solid white; background: #eee6dc; cursor: move; touch-action: none; user-select: none; }
@@ -62,9 +63,10 @@ input[type='color'] { width: 34px; height: 28px; padding: 2px; border: 1px solid
 .dark .photo-crop-stage { border-color: #594632; background: #292b30; }
 @media (max-width: 420px) { .photo-adjust-layout { grid-template-columns: minmax(0, 1fr) 34px; gap: 6px; } .photo-adjust-main .photo-crop-stage { height: 300px; } .photo-vertical-slider { height: 260px; } }
 .biodata-section { margin-top: 18px; break-inside: avoid; }
+.paper-header + .biodata-section { margin-top: 8px; }
 .biodata-heading { padding-bottom: 5px; border-bottom: 1px solid var(--heading-line-color, #c6a56e); color: var(--heading-color); font-family: 'Noto Sans Devanagari', sans-serif; font-size: var(--heading-size); font-weight: 700; }
 .biodata-section table { width: 100%; border-collapse: collapse; font-family: 'Noto Sans Devanagari', sans-serif; table-layout: fixed; }
-.biodata-section td { padding: 7px 9px; border-bottom: 1px solid var(--table-line-color, #e3ded6); vertical-align: top; font-size: var(--value-size); line-height: 1.45; word-break: break-word; }
+.biodata-section td { padding: 7px 9px; border-bottom: 1px solid var(--table-line-color, #e3ded6); vertical-align: top; font-size: var(--value-size); line-height: 1.45; word-break: break-word; white-space: pre-wrap; }
 .biodata-section td:first-child { width: 32%; color: var(--label-color); font-size: var(--label-size); font-weight: 700; }
 .biodata-section td:last-child { color: var(--value-color); }
 @media print { body { background: white !important; } .app-header, .editor-pane, .workspace-resizer, .preview-toolbar, .photo-edit-action, .photo-resize-handle, .mobile-switcher, .show-preview-button { display: none !important; } .photo-widget-selected { outline: none; } .workspace { display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; } .preview-pane { display: block !important; overflow: visible !important; padding: 0 !important; } .paper-wrap { display: block; min-width: 0; width: auto; } .paper { margin: 0; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; } @page { size: A4 portrait; margin: 0; } }

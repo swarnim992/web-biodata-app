@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { FileInput, FileOutput, FileText, ImagePlus, Moon, Palette, Plus, RotateCcw, RotateCw, Save, Sun, Trash2, LockKeyhole, X, Eye } from 'lucide-react';
 import './styles.css';
@@ -151,7 +151,7 @@ function App() {
     const document = clone(state);
     document.design.background = await embedImage(document.design.background);
     document.design.photo = await embedImage(document.design.photo);
-    const payload = { format: exportFormat, version: 1, exportedAt: new Date().toISOString(), theme: dark ? 'dark' : 'light', document };
+    const payload = { format: exportFormat, version: 1, exportedAt: new Date().toISOString(), document };
     const date = new Date().toISOString().slice(0, 10);
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -175,11 +175,9 @@ function App() {
       if (payload?.format !== exportFormat || payload?.version !== 1 || !isPortableDocument(payload.document)) {
         throw new Error('This file is not a supported Biodata Builder export.');
       }
-      if (!['dark', 'light'].includes(payload.theme)) throw new Error('The file has an invalid editor theme.');
       if (!window.confirm('Import this file and replace the biodata currently open in the editor?')) return;
       setState(payload.document);
       setSelectedId('profile');
-      setDark(payload.theme === 'dark');
       setImageEditor(null);
     } catch (error) {
       window.alert(`Could not import this file. ${error.message}`);
@@ -243,8 +241,18 @@ function App() {
 }
 
 const PanelTitle = ({ eyebrow, title, action }) => <div className="mb-5 flex items-start justify-between"><div><div className="eyebrow">{eyebrow}</div>{title && <h1 className="mt-1 text-xl font-bold tracking-tight">{title}</h1>}</div>{action}</div>;
-const Field = ({ label, value, onChange, hint }) => <label className="control-group"><span className="control-label">{label}</span><input className="control" value={value} onChange={(event) => onChange(event.target.value)}/>{hint && <span className="control-hint">{hint}</span>}</label>;
-function ContentPanel({ state, selected, selectedId, language, updateLocalized, updateHeaderText, updateRow, deleteRow, addRow }) { if (selectedId === 'profile') return <div className="editor-card space-y-4"><div><h3 className="font-semibold">{language === 'en' ? 'Profile' : 'प्रोफ़ाइल'}</h3><p className="control-hint">{language === 'en' ? 'Fixed section · stays at the top of your document' : 'स्थिर अनुभाग · दस्तावेज़ के शीर्ष पर रहेगा'}</p></div><Field label="Centered header text (optional)" value={state.profile.headerText ?? ''} onChange={updateHeaderText} hint="Leave empty to hide it. Add a short heading if you want one."/><Field label={`Profile name (${language === 'en' ? 'English' : 'Hindi'})`} value={text(state.profile.name, language)} onChange={(value) => updateLocalized((next) => next.profile.name, value)} hint="Switch the language above to edit the other version."/><Field label={`Subtitle (${language === 'en' ? 'English' : 'Hindi'})`} value={text(state.profile.subtitle, language)} onChange={(value) => updateLocalized((next) => next.profile.subtitle, value)}/></div>; return <div className="space-y-5"><div className="editor-card"><div className="mb-3 flex items-center justify-between"><h3 className="font-semibold">Selected section</h3><span className="text-[10px] text-slate-400">{selected.rows.length} rows</span></div><Field label="Section heading" value={text(selected.title, language)} onChange={(value) => updateLocalized((next) => next.sections.find((section) => section.id === selected.id).title, value)}/><div className="mt-4 space-y-2">{selected.rows.map((row, index) => <div className="grid grid-cols-[1fr_1.2fr_28px] gap-1.5" key={`${selected.id}-${index}`}><input className="mini-control" value={row[language === 'en' ? 0 : 1]} placeholder="Label" onChange={(event) => updateRow(index, language === 'en' ? 0 : 1, event.target.value)}/><input className="mini-control" value={row[language === 'en' ? 2 : 3] ?? row[2]} placeholder="Value" onChange={(event) => updateRow(index, language === 'en' ? 2 : 3, event.target.value)}/><button className="mini-delete" onClick={() => deleteRow(index)}><X size={14}/></button></div>)}</div><button className="add-row-button" onClick={addRow}><Plus size={14}/> Add row</button></div></div>; }
+function AutoGrowTextarea({ className, value, onChange, placeholder }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const textarea = ref.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [value]);
+  return <textarea ref={ref} className={`${className} text-editor`} rows={1} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)}/>;
+}
+const Field = ({ label, value, onChange, hint }) => <label className="control-group"><span className="control-label">{label}</span><AutoGrowTextarea className="control" value={value} onChange={onChange}/>{hint && <span className="control-hint">{hint}</span>}</label>;
+function ContentPanel({ state, selected, selectedId, language, updateLocalized, updateHeaderText, updateRow, deleteRow, addRow }) { if (selectedId === 'profile') return <div className="editor-card space-y-4"><div><h3 className="font-semibold">{language === 'en' ? 'Profile' : 'प्रोफ़ाइल'}</h3><p className="control-hint">{language === 'en' ? 'Fixed section · stays at the top of your document' : 'स्थिर अनुभाग · दस्तावेज़ के शीर्ष पर रहेगा'}</p></div><Field label="Centered header text (optional)" value={state.profile.headerText ?? ''} onChange={updateHeaderText} hint="Leave empty to hide it. Add a short heading if you want one."/><Field label={`Profile name (${language === 'en' ? 'English' : 'Hindi'})`} value={text(state.profile.name, language)} onChange={(value) => updateLocalized((next) => next.profile.name, value)} hint="Switch the language above to edit the other version."/><Field label={`Subtitle (${language === 'en' ? 'English' : 'Hindi'})`} value={text(state.profile.subtitle, language)} onChange={(value) => updateLocalized((next) => next.profile.subtitle, value)}/></div>; return <div className="space-y-5"><div className="editor-card"><div className="mb-3 flex items-center justify-between"><h3 className="font-semibold">Selected section</h3><span className="text-[10px] text-slate-400">{selected.rows.length} rows</span></div><Field label="Section heading" value={text(selected.title, language)} onChange={(value) => updateLocalized((next) => next.sections.find((section) => section.id === selected.id).title, value)}/><div className="mt-4 space-y-2">{selected.rows.map((row, index) => <div className="grid grid-cols-[1fr_1.2fr_28px] gap-1.5" key={`${selected.id}-${index}`}><AutoGrowTextarea className="mini-control" value={row[language === 'en' ? 0 : 1]} placeholder="Label" onChange={(value) => updateRow(index, language === 'en' ? 0 : 1, value)}/><AutoGrowTextarea className="mini-control" value={row[language === 'en' ? 2 : 3] ?? row[2]} placeholder="Value" onChange={(value) => updateRow(index, language === 'en' ? 2 : 3, value)}/><button className="mini-delete" onClick={() => deleteRow(index)}><X size={14}/></button></div>)}</div><button className="add-row-button" onClick={addRow}><Plus size={14}/> Add row</button></div></div>; }
 function DesignPanel({ state, setDesign, openImageEditor }) {
   const d = state.design;
   return <div className="space-y-4">
